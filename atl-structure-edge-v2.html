@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATL · Structure Edge</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:#050608;--bg:#080a0f;--bg2:#0c0f18;--bg3:#111520;--bg4:#161c2a;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --violet:#7c5cfc;--violet-dim:rgba(124,92,252,0.12);--violet-glow:rgba(124,92,252,0.25);
+  --bull:#00e676;--bull-d:rgba(0,230,118,0.10);
+  --bear:#ff3d57;--bear-d:rgba(255,61,87,0.10);
+  --warn:#ffb300;--warn-d:rgba(255,179,0,0.10);
+  --blue:#38b2ff;--purple:#c084fc;--purple-d:rgba(192,132,252,0.10);
+  --text:#dde3ed;--sub:#7a8699;--muted:#3d4555;
+  --font-ui:'Space Grotesk',sans-serif;
+  --font-mono:'Fira Code',monospace;
+  --font-disp:'Bebas Neue',sans-serif;
+  --radius:6px;--radius-sm:3px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;}
+body{background:var(--void);color:var(--text);font-family:var(--font-mono);min-height:100vh;overflow:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 20% 10%,rgba(124,92,252,0.05) 0%,transparent 60%),radial-gradient(ellipse 40% 50% at 80% 80%,rgba(56,178,255,0.03) 0%,transparent 60%);pointer-events:none;z-index:0;}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:200;height:52px;background:rgba(5,6,8,0.95);border-bottom:1px solid var(--border2);backdrop-filter:blur(20px);display:flex;align-items:center;padding:0 24px;gap:20px;}
+.topbar-logo{font-family:var(--font-disp);font-size:20px;letter-spacing:.08em;color:var(--text);white-space:nowrap;flex-shrink:0;}
+.topbar-logo .atl{color:var(--violet);}
+.topbar-divider{width:1px;height:20px;background:var(--border2);flex-shrink:0;}
+.topbar-tag{font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--sub);white-space:nowrap;flex-shrink:0;}
+.topbar-spacer{flex:1;}
+.topbar-live{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--sub);letter-spacing:.06em;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.live-dot.on{background:var(--bull);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.topbar-nexus{font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--void);background:var(--violet);border:none;padding:6px 16px;border-radius:var(--radius-sm);cursor:pointer;white-space:nowrap;text-decoration:none;transition:opacity .15s,box-shadow .2s;}
+.topbar-nexus:hover{opacity:.85;box-shadow:0 0 20px var(--violet-glow);}
+
+/* STAT STRIP */
+.stat-strip{position:fixed;top:52px;left:0;right:0;z-index:199;height:34px;background:rgba(8,10,15,.95);border-bottom:1px solid var(--border);display:flex;align-items:center;overflow:hidden;backdrop-filter:blur(12px);}
+.stat-strip-inner{display:flex;align-items:center;height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;}
+.stat-strip-inner::-webkit-scrollbar{display:none;}
+.strip-item{display:flex;align-items:center;gap:10px;padding:0 20px;border-right:1px solid var(--border);height:100%;white-space:nowrap;flex-shrink:0;}
+.strip-label{font-size:9px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.strip-val{font-family:var(--font-ui);font-size:11px;font-weight:600;color:var(--text);}
+.strip-val.blue{color:var(--blue);}.strip-val.violet{color:var(--violet);}
+.strip-chg{font-size:10px;font-weight:600;}
+.strip-chg.up{color:var(--bull);}.strip-chg.down{color:var(--bear);}
+
+/* APP SHELL */
+.app-shell{position:fixed;top:86px;left:0;right:0;bottom:0;display:grid;grid-template-columns:300px 1fr;z-index:1;}
+
+/* SIDEBAR */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border2);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-head{padding:16px 18px 14px;border-bottom:1px solid var(--border);}
+.sidebar-logo-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sidebar-title{font-family:var(--font-disp);font-size:18px;letter-spacing:.06em;color:var(--text);}
+.sidebar-title .accent{color:var(--violet);}
+.sp-badge{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);border:1px solid var(--violet-glow);padding:2px 8px;border-radius:2px;}
+.ctrl-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.tf-row{display:flex;gap:4px;margin-bottom:14px;}
+.tf-btn{flex:1;font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--sub);background:var(--bg3);border:1px solid var(--border);padding:7px 4px;border-radius:var(--radius-sm);cursor:pointer;text-align:center;transition:all .15s;}
+.tf-btn:hover{color:var(--text);border-color:var(--border2);}
+.tf-btn.active{color:var(--violet);border-color:rgba(124,92,252,.5);background:var(--violet-dim);}
+.filter-row{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap;}
+.filter-btn{font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);background:var(--bg3);border:1px solid var(--border);padding:5px 10px;border-radius:2px;cursor:pointer;transition:all .15s;}
+.filter-btn:hover{color:var(--text);}
+.filter-btn.active{color:var(--void);background:var(--violet);border-color:var(--violet);}
+.filter-btn.f-bull.active{background:var(--bull);border-color:var(--bull);}
+.filter-btn.f-bear.active{background:var(--bear);border-color:var(--bear);}
+.filter-btn.f-none.active{background:var(--warn);border-color:var(--warn);}
+/* Multi-select filter toggles */
+.filter-toggle{font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);background:var(--bg3);border:1px solid var(--border);padding:5px 10px;border-radius:2px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;}
+.filter-toggle:hover{color:var(--text);border-color:var(--border2);}
+.filter-toggle.active{color:var(--text);border-color:var(--border2);background:var(--bg4);}
+.filter-toggle:not(.active){opacity:0.35;text-decoration:line-through;}
+.ft-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.scan-btn{width:100%;font-family:var(--font-ui);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--void);background:var(--violet);border:none;padding:12px;border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s,box-shadow .2s;}
+.scan-btn:hover:not(:disabled){box-shadow:0 0 28px var(--violet-glow);opacity:.9;}
+.scan-btn:disabled{opacity:.35;cursor:not-allowed;}
+.btn-spin{width:12px;height:12px;border:2px solid rgba(0,0,0,.2);border-top-color:#000;border-radius:50%;animation:rot .7s linear infinite;}
+@keyframes rot{to{transform:rotate(360deg)}}
+.prog-wrap{padding:8px 0 0;display:none;}
+.prog-bar-bg{height:2px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:5px;}
+.prog-bar-fill{height:100%;background:var(--violet);border-radius:2px;transition:width .3s;}
+.prog-text{font-size:9px;color:var(--muted);letter-spacing:.05em;}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.stat-cell{background:var(--bg2);padding:9px 10px;text-align:center;}
+.stat-cell-label{font-size:8px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.stat-cell-val{font-family:var(--font-ui);font-size:17px;font-weight:700;color:var(--text);}
+.stat-cell-val.g{color:var(--bull);}.stat-cell-val.r{color:var(--bear);}.stat-cell-val.v{color:var(--violet);}.stat-cell-val.w{color:var(--warn);}
+
+/* LIST PANEL */
+.list-panel{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2) transparent;}
+.list-panel::-webkit-scrollbar{width:3px;}
+.list-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.list-header{padding:10px 14px 8px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);z-index:2;}
+.list-header-title{font-size:9px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+.list-search{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:4px 8px;color:var(--text);font-family:var(--font-mono);font-size:10px;width:85px;outline:none;}
+.list-search::placeholder{color:var(--muted);}
+.list-search:focus{border-color:rgba(124,92,252,.4);}
+.list-item{display:flex;align-items:center;padding:8px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;gap:8px;border-left:2px solid transparent;}
+.list-item:hover{background:var(--bg3);}
+.list-item.active{background:var(--violet-dim);}
+.list-item.bull-item{border-left-color:var(--bull);}
+.list-item.bear-item{border-left-color:var(--bear);}
+.list-item.none-item{border-left-color:var(--muted);}
+.li-sym{font-family:var(--font-disp);font-size:15px;letter-spacing:.04em;color:var(--text);min-width:55px;}
+.li-dir{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+.li-dir.bull{color:var(--bull);}.li-dir.bear{color:var(--bear);}.li-dir.none{color:var(--muted);}
+.clarity-bar{width:36px;height:2px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:3px;}
+.clarity-fill{height:100%;border-radius:2px;}
+.li-right{margin-left:auto;text-align:right;}
+.li-price{font-family:var(--font-ui);font-size:10px;font-weight:600;color:var(--text);}
+.li-chg{font-size:9px;font-weight:600;}
+.li-chg.up{color:var(--bull);}.li-chg.dn{color:var(--bear);}
+
+/* CANVAS */
+.canvas-area{position:relative;overflow:hidden;background:var(--void);}
+#constellationCanvas{width:100%;height:100%;display:block;}
+
+/* LEGEND */
+.canvas-legend{position:absolute;bottom:18px;left:18px;background:rgba(8,10,15,.92);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 14px;backdrop-filter:blur(12px);}
+.legend-title{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.legend-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:9px;color:var(--sub);}
+.legend-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* VIEW TOGGLE */
+.view-toggle{position:absolute;top:14px;right:14px;display:flex;gap:3px;background:rgba(8,10,15,.92);border:1px solid var(--border2);border-radius:var(--radius);padding:3px;backdrop-filter:blur(12px);}
+.vt-btn{font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:var(--radius-sm);border:none;cursor:pointer;color:var(--sub);background:transparent;transition:all .15s;}
+.vt-btn.active{background:var(--violet);color:var(--void);}
+
+/* AXIS LABELS */
+.axis-label{position:absolute;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);pointer-events:none;display:none;}
+
+/* DETAIL PANEL */
+.detail-panel{position:absolute;top:0;right:0;bottom:0;width:340px;background:var(--bg2);border-left:1px solid var(--border2);display:none;flex-direction:column;overflow:hidden;animation:sfr .25s ease;z-index:10;}
+@keyframes sfr{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.detail-panel.open{display:flex;}
+.dp-head{padding:14px 16px;border-bottom:1px solid var(--border2);display:flex;align-items:flex-start;justify-content:space-between;background:var(--bg3);flex-shrink:0;}
+.dp-sym-big{font-family:var(--font-disp);font-size:26px;letter-spacing:.04em;color:var(--text);}
+.dp-price-line{display:flex;align-items:baseline;gap:8px;margin-top:2px;}
+.dp-price{font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--text);}
+.dp-chg-badge{font-family:var(--font-ui);font-size:10px;font-weight:600;}
+.dp-chg-badge.up{color:var(--bull);}.dp-chg-badge.dn{color:var(--bear);}
+.dp-close{background:transparent;border:1px solid var(--border);color:var(--sub);font-size:14px;width:26px;height:26px;border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.dp-close:hover{border-color:var(--bear);color:var(--bear);}
+.dp-tf-row{padding:8px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:5px;background:var(--bg3);flex-shrink:0;}
+.dp-tf-label{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);flex-shrink:0;margin-right:3px;}
+.dp-tf-btn{font-family:var(--font-ui);font-size:9px;font-weight:600;color:var(--sub);background:var(--bg4);border:1px solid var(--border);padding:3px 9px;border-radius:2px;cursor:pointer;transition:all .15s;}
+.dp-tf-btn:hover{color:var(--text);}
+.dp-tf-btn.active{color:var(--violet);border-color:rgba(124,92,252,.4);background:var(--violet-dim);}
+.dp-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.dp-body::-webkit-scrollbar{width:3px;}
+.dp-body::-webkit-scrollbar-thumb{background:var(--border2);}
+.dp-loading-state{padding:36px;text-align:center;font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:10px;}
+.mini-spin{display:inline-block;width:12px;height:12px;border:2px solid var(--border);border-top-color:var(--violet);border-radius:50%;animation:rot .7s linear infinite;flex-shrink:0;}
+.dp-verdict{padding:11px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.dp-verdict-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 11px;border-radius:2px;margin-bottom:6px;}
+.dp-verdict-badge.bull{background:var(--bull-d);color:var(--bull);border:1px solid rgba(0,230,118,.2);}
+.dp-verdict-badge.bear{background:var(--bear-d);color:var(--bear);border:1px solid rgba(255,61,87,.2);}
+.dp-verdict-badge.none{background:var(--warn-d);color:var(--warn);border:1px solid rgba(255,179,0,.2);}
+.dp-clarity-row{display:flex;align-items:center;gap:10px;font-size:10px;color:var(--sub);}
+.dp-clarity-bar{flex:1;height:2px;background:var(--border);border-radius:2px;overflow:hidden;}
+.dp-clarity-fill{height:100%;border-radius:2px;}
+.dp-metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border-bottom:1px solid var(--border);flex-shrink:0;}
+.dp-metric{background:var(--bg2);padding:9px 13px;}
+.dp-metric-label{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.dp-metric-val{font-family:var(--font-ui);font-size:12px;font-weight:700;color:var(--text);}
+.dp-metric-val.bull{color:var(--bull);}.dp-metric-val.bear{color:var(--bear);}.dp-metric-val.violet{color:var(--violet);}.dp-metric-val.warn{color:var(--warn);}.dp-metric-val.muted{color:var(--sub);}
+.dp-levels{padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.dp-levels-title{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;}
+.dp-level-row{display:flex;justify-content:space-between;align-items:center;padding:7px 11px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:4px;}
+.dp-level-label{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.dp-level-val{font-family:var(--font-ui);font-size:12px;font-weight:700;}
+.dp-level-val.entry{color:var(--violet);}.dp-level-val.target{color:var(--bull);}.dp-level-val.stop{color:var(--bear);}.dp-level-val.rr{color:var(--warn);}
+.dp-scenario{padding:12px 16px;border-bottom:1px solid var(--border);}
+.dp-scenario-title{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;}
+.dp-scenario-text{font-size:11px;color:var(--sub);line-height:1.85;font-weight:300;}
+.dp-scenario-text b{color:var(--text);font-weight:500;}
+.dp-invalidation{margin-top:10px;padding:9px 11px;background:rgba(255,61,87,.06);border:1px solid rgba(255,61,87,.15);border-radius:var(--radius-sm);font-size:10px;color:var(--sub);line-height:1.7;}
+.dp-invalidation b{color:var(--bear);}
+.dp-sr-section{padding:12px 16px;}
+.dp-sr-title{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;}
+.sr-rows{display:flex;flex-direction:column;gap:2px;}
+.sr-row{display:grid;grid-template-columns:36px 1fr 52px 38px;align-items:center;padding:6px 9px;border-radius:var(--radius-sm);gap:7px;transition:background .1s;}
+.sr-row:hover{background:var(--bg3);}
+.sr-row.res{border-left:2px solid rgba(255,61,87,.4);background:rgba(255,61,87,.02);}
+.sr-row.sup{border-left:2px solid rgba(0,230,118,.4);background:rgba(0,230,118,.02);}
+.sr-row.cur{background:rgba(56,178,255,.04);border:1px dashed rgba(56,178,255,.2);}
+.sr-type{font-family:var(--font-ui);font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+.sr-type.r{color:var(--bear);}.sr-type.s{color:var(--bull);}.sr-type.c{color:var(--blue);}
+.sr-price{font-family:var(--font-ui);font-size:11px;font-weight:700;color:var(--text);}
+.sr-dist{font-size:10px;text-align:right;}
+.sr-dist.up{color:var(--bear);}.sr-dist.dn{color:var(--bull);}.sr-dist.z{color:var(--blue);}
+.sr-str{font-size:8px;font-weight:700;text-align:right;}
+.sr-str.strong{color:var(--warn);}.sr-str.moderate{color:var(--sub);}.sr-str.weak{color:var(--muted);}
+
+/* CANVAS EMPTY */
+.canvas-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;}
+.canvas-empty-icon{font-family:var(--font-disp);font-size:68px;letter-spacing:.04em;color:var(--muted);opacity:.25;}
+.canvas-empty-title{font-family:var(--font-disp);font-size:26px;letter-spacing:.1em;color:var(--muted);opacity:.4;}
+.canvas-empty-sub{font-size:11px;color:var(--muted);opacity:.4;letter-spacing:.06em;}
+
+/* TOOLTIP */
+.node-tooltip{position:absolute;pointer-events:none;background:rgba(8,10,15,.96);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:8px 12px;font-size:10px;color:var(--sub);white-space:nowrap;display:none;backdrop-filter:blur(8px);z-index:20;}
+.tt-sym{font-family:var(--font-disp);font-size:15px;color:var(--text);margin-bottom:2px;}
+.tt-dir{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:9px;}
+.tt-dir.bull{color:var(--bull);}.tt-dir.bear{color:var(--bear);}.tt-dir.none{color:var(--warn);}
+
+/* SCAN OVERLAY */
+#scanOverlay{display:none;position:absolute;inset:0;background:rgba(5,6,8,.88);z-index:50;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+#scanOverlay.visible{display:flex;}
+.scan-overlay-label{font-family:var(--font-disp);font-size:30px;letter-spacing:.1em;color:var(--violet);}
+.scan-big-bar{width:280px;height:2px;background:var(--border);border-radius:2px;overflow:hidden;}
+.scan-big-fill{height:100%;background:var(--violet);border-radius:2px;transition:width .4s;}
+.scan-overlay-sub{font-size:11px;color:var(--sub);letter-spacing:.06em;}
+.scan-count-text{font-size:10px;color:var(--muted);letter-spacing:.1em;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo"><span class="atl">ATL</span> · Structure Edge</div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-tag">Signal Constellation · v2</div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-live"><div class="live-dot" id="liveDot"></div><span id="liveText">Connecting...</span></div>
+  <a class="topbar-nexus" href="https://trainwithavi.github.io/atl-derivates-intel/nexus.html" target="_blank" rel="noopener">Nexus Ultimate</a>
+</header>
+
+<div class="stat-strip">
+  <div class="stat-strip-inner">
+    <div class="strip-item"><span class="strip-label">Mkt Cap</span><span class="strip-val" id="sMcap">—</span><span class="strip-chg" id="sMcapChg"></span></div>
+    <div class="strip-item"><span class="strip-label">24h Vol</span><span class="strip-val blue" id="sVol">—</span></div>
+    <div class="strip-item"><span class="strip-label">BTC Dom</span><span class="strip-val violet" id="sBtcDom">—</span></div>
+    <div class="strip-item"><span class="strip-label">BTC</span><span class="strip-val" id="sBtcPrice">—</span><span class="strip-chg" id="sBtcChg"></span></div>
+    <div class="strip-item"><span class="strip-label">ETH</span><span class="strip-val" id="sEthPrice">—</span><span class="strip-chg" id="sEthChg"></span></div>
+    <div class="strip-item"><span class="strip-label">SOL</span><span class="strip-val" id="sSolPrice">—</span><span class="strip-chg" id="sSolChg"></span></div>
+  </div>
+</div>
+
+<div class="app-shell">
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-logo-row">
+        <div class="sidebar-title"><span class="accent">STRUCTURE</span> EDGE</div>
+        <span class="sp-badge" id="spBadge">IDLE</span>
+      </div>
+      <div class="ctrl-label">Timeframe</div>
+      <div class="tf-row">
+        <button class="tf-btn" id="tf-5m" onclick="setTf('5m')">5m</button>
+        <button class="tf-btn" id="tf-15m" onclick="setTf('15m')">15m</button>
+        <button class="tf-btn active" id="tf-1h" onclick="setTf('1h')">1h</button>
+        <button class="tf-btn" id="tf-4h" onclick="setTf('4h')">4h</button>
+        <button class="tf-btn" id="tf-1d" onclick="setTf('1d')">1D</button>
+      </div>
+      <div class="ctrl-label">Signal Filter <span id="filterSummary" style="color:var(--violet);font-size:8px;letter-spacing:.1em;">LONG + SHORT</span></div>
+      <div class="filter-row">
+        <button class="filter-toggle active" id="filt-bull" onclick="toggleFilter('bull')" title="Toggle long setups">
+          <span class="ft-dot" style="background:var(--bull);"></span>▲ LONG
+        </button>
+        <button class="filter-toggle active" id="filt-bear" onclick="toggleFilter('bear')" title="Toggle short setups">
+          <span class="ft-dot" style="background:var(--bear);"></span>▼ SHORT
+        </button>
+        <button class="filter-toggle" id="filt-none" onclick="toggleFilter('none')" title="Toggle no-trade">
+          <span class="ft-dot" style="background:var(--muted);"></span>⊘ NONE
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div class="ctrl-label" style="margin:0;">Min Clarity: <span id="minScoreLabel" style="color:var(--violet)">50</span></div>
+        <input type="range" id="minScoreSlider" min="30" max="80" value="50" style="width:100px;accent-color:var(--violet);" oninput="document.getElementById('minScoreLabel').textContent=this.value;applyFilters();">
+      </div>
+      <button class="scan-btn" id="scanBtn" onclick="runScan()"><span id="scanBtnText">▶ SCAN MARKET</span></button>
+      <div class="prog-wrap" id="spProgress">
+        <div class="prog-bar-bg"><div class="prog-bar-fill" id="progFill" style="width:0%"></div></div>
+        <div class="prog-text" id="progText">Initialising...</div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="stat-cell-label">Scanned</div><div class="stat-cell-val v" id="statScanned">—</div></div>
+      <div class="stat-cell"><div class="stat-cell-label">Long</div><div class="stat-cell-val g" id="statBull">—</div></div>
+      <div class="stat-cell"><div class="stat-cell-label">Short</div><div class="stat-cell-val r" id="statBear">—</div></div>
+      <div class="stat-cell"><div class="stat-cell-label">High Conf</div><div class="stat-cell-val w" id="statHigh">—</div></div>
+      <div class="stat-cell"><div class="stat-cell-label">No Trade</div><div class="stat-cell-val" id="statNone">—</div></div>
+      <div class="stat-cell"><div class="stat-cell-label">Last Scan</div><div class="stat-cell-val" id="statTime" style="font-size:11px;">—</div></div>
+    </div>
+    <div class="list-panel" id="listPanel">
+      <div class="list-header">
+        <span class="list-header-title" id="listCount">Results</span>
+        <input type="text" class="list-search" id="listSearch" placeholder="Search..." oninput="applyFilters()">
+      </div>
+      <div id="listItems"></div>
+    </div>
+  </div>
+
+  <div class="canvas-area" id="canvasArea">
+    <canvas id="constellationCanvas"></canvas>
+    <div class="canvas-empty" id="canvasEmpty">
+      <div class="canvas-empty-icon">✦</div>
+      <div class="canvas-empty-title">SIGNAL CONSTELLATION</div>
+      <div class="canvas-empty-sub">Run a scan to map the market structure universe</div>
+    </div>
+    <div class="view-toggle">
+      <button class="vt-btn active" id="vt-constellation" onclick="setView('constellation')">Constellation</button>
+      <button class="vt-btn" id="vt-quadrant" onclick="setView('quadrant')">Quadrant</button>
+    </div>
+    <div class="axis-label" id="axLabel-tl" style="top:16px;left:16px;">↑ Bullish structure</div>
+    <div class="axis-label" id="axLabel-tr" style="top:16px;right:16px;text-align:right;">High clarity →</div>
+    <div class="axis-label" id="axLabel-bl" style="bottom:16px;left:16px;">↓ Bearish structure</div>
+    <div class="axis-label" id="axLabel-br" style="bottom:16px;right:16px;text-align:right;">Low clarity</div>
+    <div class="canvas-legend">
+      <div class="legend-title">Signal Key</div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--bull)"></div>Long setup</div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--bear)"></div>Short setup</div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--muted)"></div>No trade</div>
+      <div class="legend-row" style="margin-top:4px;font-size:8px;color:var(--muted);">Size = clarity score · Click any node</div>
+    </div>
+    <div class="node-tooltip" id="nodeTooltip">
+      <div class="tt-sym" id="ttSym">—</div>
+      <div class="tt-dir" id="ttDir">—</div>
+      <div id="ttDetails" style="margin-top:3px;"></div>
+    </div>
+    <div id="scanOverlay">
+      <!-- Animated scanner robot character -->
+      <svg id="scanBot" width="110" height="130" viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;">
+        <style>
+          #botAntenna { animation: antennaPulse 1s ease-in-out infinite alternate; transform-origin: 55px 10px; }
+          @keyframes antennaPulse { from{opacity:.4} to{opacity:1} }
+          #botEyeL, #botEyeR { animation: blink 3s ease-in-out infinite; transform-origin: center; }
+          @keyframes blink { 0%,90%,100%{transform:scaleY(1)} 95%{transform:scaleY(0.08)} }
+          #botBody { animation: bodyBob 1.6s ease-in-out infinite alternate; transform-origin: 55px 65px; }
+          @keyframes bodyBob { from{transform:translateY(0)} to{transform:translateY(5px)} }
+          #scanBeam { animation: beamSweep 1.2s ease-in-out infinite alternate; transform-origin: 55px 95px; }
+          @keyframes beamSweep { from{transform:rotate(-28deg);opacity:.7} to{transform:rotate(28deg);opacity:1} }
+          #botArmL { animation: armSwingL 1.6s ease-in-out infinite alternate; transform-origin: 22px 72px; }
+          #botArmR { animation: armSwingR 1.6s ease-in-out infinite alternate; transform-origin: 88px 72px; }
+          @keyframes armSwingL { from{transform:rotate(-12deg)} to{transform:rotate(12deg)} }
+          @keyframes armSwingR { from{transform:rotate(12deg)} to{transform:rotate(-12deg)} }
+          #dot1{animation:dotFade 1.2s .0s infinite} #dot2{animation:dotFade 1.2s .4s infinite} #dot3{animation:dotFade 1.2s .8s infinite}
+          @keyframes dotFade{0%,100%{opacity:.2}50%{opacity:1}}
+        </style>
+        <!-- antenna -->
+        <g id="botAntenna">
+          <line x1="55" y1="22" x2="55" y2="8" stroke="#7c5cfc" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="55" cy="6" r="4" fill="#7c5cfc"/>
+          <circle cx="55" cy="6" r="7" fill="none" stroke="#7c5cfc" stroke-width="1" opacity=".4"/>
+        </g>
+        <!-- body group bobs up/down -->
+        <g id="botBody">
+          <!-- head -->
+          <rect x="28" y="22" width="54" height="42" rx="10" fill="#111520" stroke="#7c5cfc" stroke-width="1.5"/>
+          <!-- visor -->
+          <rect x="33" y="27" width="44" height="26" rx="6" fill="#0c0f18" stroke="#7c5cfc" stroke-width="1" opacity=".8"/>
+          <!-- eyes -->
+          <g id="botEyeL"><ellipse cx="44" cy="40" rx="6" ry="7" fill="#00e676"/><ellipse cx="44" cy="40" rx="3" ry="3.5" fill="#050608"/><circle cx="46" cy="37.5" r="1.5" fill="rgba(255,255,255,0.6)"/></g>
+          <g id="botEyeR"><ellipse cx="66" cy="40" rx="6" ry="7" fill="#00e676"/><ellipse cx="66" cy="40" rx="3" ry="3.5" fill="#050608"/><circle cx="68" cy="37.5" r="1.5" fill="rgba(255,255,255,0.6)"/></g>
+          <!-- mouth — scanning line -->
+          <rect x="40" y="53" width="30" height="3" rx="1.5" fill="#3d4555"/>
+          <rect x="40" y="53" width="12" height="3" rx="1.5" fill="#7c5cfc" id="mouthScan" style="animation:mouthMove 1s linear infinite">
+            <style>@keyframes mouthMove{0%{width:0;x:40}50%{width:30}100%{width:0;x:70}}</style>
+          </rect>
+          <!-- torso -->
+          <rect x="32" y="66" width="46" height="40" rx="8" fill="#111520" stroke="#7c5cfc" stroke-width="1.5"/>
+          <!-- chest panel -->
+          <rect x="38" y="72" width="34" height="22" rx="4" fill="#0c0f18" stroke="#161c2a" stroke-width="1"/>
+          <!-- chest lights -->
+          <circle cx="46" cy="83" r="4" fill="#00e676" style="animation:lightPulse 1.2s .0s ease-in-out infinite alternate"/>
+          <circle cx="55" cy="83" r="4" fill="#7c5cfc" style="animation:lightPulse 1.2s .4s ease-in-out infinite alternate"/>
+          <circle cx="64" cy="83" r="4" fill="#38b2ff" style="animation:lightPulse 1.2s .8s ease-in-out infinite alternate"/>
+          <style>@keyframes lightPulse{from{opacity:.3}to{opacity:1}}</style>
+          <!-- legs -->
+          <rect x="37" y="108" width="14" height="18" rx="5" fill="#111520" stroke="#7c5cfc" stroke-width="1.2"/>
+          <rect x="59" y="108" width="14" height="18" rx="5" fill="#111520" stroke="#7c5cfc" stroke-width="1.2"/>
+          <!-- feet -->
+          <rect x="33" y="122" width="20" height="8" rx="4" fill="#0c0f18" stroke="#7c5cfc" stroke-width="1"/>
+          <rect x="57" y="122" width="20" height="8" rx="4" fill="#0c0f18" stroke="#7c5cfc" stroke-width="1"/>
+          <!-- arms -->
+          <g id="botArmL"><rect x="10" y="66" width="20" height="10" rx="5" fill="#111520" stroke="#7c5cfc" stroke-width="1.2"/><circle cx="11" cy="71" r="4" fill="#0c0f18" stroke="#7c5cfc" stroke-width="1"/></g>
+          <g id="botArmR"><rect x="80" y="66" width="20" height="10" rx="5" fill="#111520" stroke="#7c5cfc" stroke-width="1.2"/><circle cx="99" cy="71" r="4" fill="#0c0f18" stroke="#7c5cfc" stroke-width="1"/></g>
+        </g>
+        <!-- scan beam from bottom -->
+        <g id="scanBeam" style="transform-origin:55px 130px">
+          <path d="M45,130 L10,160 L100,160 Z" fill="url(#beamGrad)" opacity=".6"/>
+          <defs><linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c5cfc" stop-opacity=".8"/><stop offset="100%" stop-color="#7c5cfc" stop-opacity="0"/></linearGradient></defs>
+        </g>
+        <!-- loading dots -->
+        <circle id="dot1" cx="44" cy="148" r="4" fill="#7c5cfc"/>
+        <circle id="dot2" cx="55" cy="148" r="4" fill="#7c5cfc"/>
+        <circle id="dot3" cx="66" cy="148" r="4" fill="#7c5cfc"/>
+      </svg>
+      <div class="scan-overlay-label" style="margin-top:8px;">SCANNING MARKET</div>
+      <div class="scan-big-bar"><div class="scan-big-fill" id="scanBigFill" style="width:0%"></div></div>
+      <div class="scan-overlay-sub" id="scanOverlaySub">Initialising...</div>
+      <div class="scan-count-text" id="scanCountText">0 pairs analysed</div>
+    </div>
+    <div class="detail-panel" id="detailPanel">
+      <div class="dp-head">
+        <div>
+          <div class="dp-sym-big" id="dpSym">—</div>
+          <div class="dp-price-line"><span class="dp-price" id="dpPrice">—</span><span class="dp-chg-badge" id="dpChg">—</span></div>
+        </div>
+        <button class="dp-close" onclick="closeDetail()">✕</button>
+      </div>
+      <div class="dp-tf-row">
+        <span class="dp-tf-label">TF:</span>
+        <button class="dp-tf-btn" id="dpTf-5m" onclick="setDpTf('5m')">5m</button>
+        <button class="dp-tf-btn" id="dpTf-15m" onclick="setDpTf('15m')">15m</button>
+        <button class="dp-tf-btn active" id="dpTf-1h" onclick="setDpTf('1h')">1h</button>
+        <button class="dp-tf-btn" id="dpTf-4h" onclick="setDpTf('4h')">4h</button>
+        <button class="dp-tf-btn" id="dpTf-1d" onclick="setDpTf('1d')">1D</button>
+      </div>
+      <div class="dp-body" id="dpBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BFAPI='https://fapi.binance.com/fapi/v1';
+const BYBIT='https://api.bybit.com/v5/market';
+const GECKO='https://api.coingecko.com/api/v3';
+let activeTf='1h',activeView='constellation';
+let visibleDirs=new Set(['bull','bear']); // default: hide no-trade grey bubbles
+let scanResults=[],filteredResults=[],activeSym=null,activeDpTf='1h';
+let animFrame=null,hoverSym=null;
+
+const TF_CFG={'5m':{bin:'5m',byb:'5'},'15m':{bin:'15m',byb:'15'},'1h':{bin:'1h',byb:'60'},'4h':{bin:'4h',byb:'240'},'1d':{bin:'1d',byb:'D'}};
+
+function fmtBig(n){if(!n||isNaN(n))return'—';if(n>=1e12)return'$'+(n/1e12).toFixed(2)+'T';if(n>=1e9)return'$'+(n/1e9).toFixed(2)+'B';if(n>=1e6)return'$'+(n/1e6).toFixed(2)+'M';return'$'+n.toFixed(0);}
+function fmtP(n){if(n==null||isNaN(n))return'—';if(n>=10000)return'$'+n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});if(n>=1000)return'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});if(n>=1)return'$'+n.toFixed(4);if(n>=0.01)return'$'+n.toFixed(5);return'$'+n.toFixed(8);}
+function fmtPct(n,s=true){if(n==null||isNaN(n))return'—';return(s&&n>=0?'+':'')+n.toFixed(2)+'%';}
+
+function setTf(tf){activeTf=tf;['5m','15m','1h','4h','1d'].forEach(t=>document.getElementById('tf-'+t).classList.toggle('active',t===tf));setDpTf(tf,false);}
+function toggleFilter(dir){
+  if(visibleDirs.has(dir)){
+    // Don't allow hiding all three
+    if(visibleDirs.size===1){return;}
+    visibleDirs.delete(dir);
+  } else {
+    visibleDirs.add(dir);
+  }
+  ['bull','bear','none'].forEach(k=>{
+    const el=document.getElementById('filt-'+k);
+    if(el) el.classList.toggle('active', visibleDirs.has(k));
+  });
+  // Update summary label
+  const lbl=document.getElementById('filterSummary');
+  if(visibleDirs.size===3) lbl.textContent='ALL VISIBLE';
+  else {
+    const names={'bull':'LONG','bear':'SHORT','none':'NONE'};
+    lbl.textContent=[...visibleDirs].map(d=>names[d]).join(' + ');
+  }
+  applyFilters();
+}
+function setView(v){
+  activeView=v;
+  ['constellation','quadrant'].forEach(k=>document.getElementById('vt-'+k).classList.toggle('active',k===v));
+  const show=v==='quadrant';
+  ['axLabel-tl','axLabel-tr','axLabel-bl','axLabel-br'].forEach(id=>document.getElementById(id).style.display=show?'block':'none');
+  if(physNodes.length)buildNodes();
+}
+function setDpTf(tf,refresh=true){
+  activeDpTf=tf;
+  ['5m','15m','1h','4h','1d'].forEach(t=>{const el=document.getElementById('dpTf-'+t);if(el)el.classList.toggle('active',t===tf);});
+  if(refresh&&activeSym)loadDetail(activeSym);
+}
+
+async function loadGlobalData(){
+  try{
+    const[gRes,btcRes,ethRes,solRes]=await Promise.all([fetch(`${GECKO}/global`).catch(()=>null),fetch(`${BFAPI}/ticker/24hr?symbol=BTCUSDT`).catch(()=>null),fetch(`${BFAPI}/ticker/24hr?symbol=ETHUSDT`).catch(()=>null),fetch(`${BFAPI}/ticker/24hr?symbol=SOLUSDT`).catch(()=>null)]);
+    if(gRes&&gRes.ok){const g=(await gRes.json()).data;document.getElementById('sMcap').textContent=fmtBig(g.total_market_cap?.usd);const mc=g.market_cap_change_percentage_24h_usd||0;const ce=document.getElementById('sMcapChg');ce.textContent=fmtPct(mc);ce.className='strip-chg '+(mc>=0?'up':'down');document.getElementById('sVol').textContent=fmtBig(g.total_volume?.usd);document.getElementById('sBtcDom').textContent=(g.market_cap_percentage?.btc||0).toFixed(1)+'%';}
+    const p=(res,pid,cid)=>{if(!res)return;res.json().then(d=>{if(d.code)return;document.getElementById(pid).textContent=fmtP(+d.lastPrice);const ce=document.getElementById(cid);const c=+d.priceChangePercent;ce.textContent=fmtPct(c);ce.className='strip-chg '+(c>=0?'up':'down');}).catch(()=>{});};
+    p(btcRes,'sBtcPrice','sBtcChg');p(ethRes,'sEthPrice','sEthChg');p(solRes,'sSolPrice','sSolChg');
+    document.getElementById('liveDot').className='live-dot on';document.getElementById('liveText').textContent='Live · Binance Futures';
+  }catch(e){}
+}
+
+async function fetchKlines(sym,tf){
+  const cfg=TF_CFG[tf];
+  try{const res=await fetch(`${BFAPI}/klines?symbol=${sym}USDT&interval=${cfg.bin}&limit=200`).catch(()=>null);if(res&&res.ok){const raw=await res.json();if(Array.isArray(raw)&&raw.length>=30)return raw.map(c=>({ts:c[0],open:+c[1],high:+c[2],low:+c[3],close:+c[4],vol:+c[5]}));}}catch(e){}
+  try{const res=await fetch(`${BYBIT}/kline?category=linear&symbol=${sym}USDT&interval=${cfg.byb}&limit=200`).catch(()=>null);if(res&&res.ok){const d=await res.json();const list=d.result?.list||[];if(list.length>=30)return list.map(c=>({ts:+c[0],open:+c[1],high:+c[2],low:+c[3],close:+c[4],vol:+c[5]})).reverse();}}catch(e){}
+  return null;
+}
+async function fetchDailyKlines(sym){return fetchKlines(sym,'1d');}
+
+function calcEMA(c,p){if(c.length<p)return null;const k=2/(p+1);let e=c.slice(0,p).reduce((a,b)=>a+b,0)/p;for(let i=p;i<c.length;i++)e=c[i]*k+e*(1-k);return e;}
+function calcRSI(c,p=14){if(c.length<p+1)return null;let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d;}let ag=g/p,al=l/p;for(let i=p+1;i<c.length;i++){const d=c[i]-c[i-1];ag=(ag*(p-1)+Math.max(d,0))/p;al=(al*(p-1)+Math.max(-d,0))/p;}return al===0?100:100-100/(1+ag/al);}
+function calcATR(k,p=14){if(k.length<p+1)return null;let t=[];for(let i=1;i<k.length;i++)t.push(Math.max(k[i].high-k[i].low,Math.abs(k[i].high-k[i-1].close),Math.abs(k[i].low-k[i-1].close)));return t.slice(-p).reduce((a,b)=>a+b,0)/p;}
+function findPivots(k,w=3){const o=[];for(let i=w;i<k.length-w;i++){let iH=true,iL=true;for(let j=i-w;j<=i+w;j++){if(j===i)continue;if(k[j].high>=k[i].high)iH=false;if(k[j].low<=k[i].low)iL=false;}if(iH)o.push({type:'high',price:k[i].high,idx:i});if(iL)o.push({type:'low',price:k[i].low,idx:i});}return o;}
+function clusterPivots(pvs,pct=0.015){const z=[],used=new Set();pvs.sort((a,b)=>a.price-b.price);for(let i=0;i<pvs.length;i++){if(used.has(i))continue;const cl=[pvs[i]];used.add(i);for(let j=i+1;j<pvs.length;j++){if(used.has(j))continue;if(Math.abs(pvs[j].price-pvs[i].price)/pvs[i].price<=pct){cl.push(pvs[j]);used.add(j);}}const avg=cl.reduce((s,c)=>s+c.price,0)/cl.length;const t=cl.length;z.push({price:avg,touches:t,strength:t>=4?'strong':t>=2?'moderate':'weak'});}return z.sort((a,b)=>a.price-b.price);}
+function getSR(z,p){return{resistance:z.filter(x=>x.price>p*1.002).sort((a,b)=>a.price-b.price).slice(0,4),support:z.filter(x=>x.price<p*0.998).sort((a,b)=>b.price-a.price).slice(0,4)};}
+function detectStruct(k){
+  const w=3;const SH=[],SL=[];
+  for(let i=w;i<k.length-w;i++){let iH=true,iL=true;for(let j=i-w;j<=i+w;j++){if(j===i)continue;if(k[j].high>=k[i].high)iH=false;if(k[j].low<=k[i].low)iL=false;}if(iH)SH.push({price:k[i].high});if(iL)SL.push({price:k[i].low});}
+  if(SH.length<2||SL.length<2)return{bos:null,choch:null,lastHigh:SH.slice(-1)[0]?.price,lastLow:SL.slice(-1)[0]?.price,trend:'insufficient'};
+  const last=k[k.length-1].close;const lH=SH[SH.length-1].price,pH=SH[SH.length-2].price;const lL=SL[SL.length-1].price,pL=SL[SL.length-2].price;
+  const HH=lH>pH,HL=lL>pL,LH=lH<pH,LL=lL<pL;
+  let trend=HH&&HL?'bullish':LH&&LL?'bearish':'ranging';
+  let bos=null,choch=null;
+  if(last>lH){if(trend==='bullish'||trend==='ranging')bos={dir:'bull',level:lH,detail:`Broke above swing high ${fmtP(lH)} — continuation.`};else choch={dir:'bull',level:lH,detail:`Broke above ${fmtP(lH)} against bearish bias — CHoCH.`};}
+  else if(last<lL){if(trend==='bearish'||trend==='ranging')bos={dir:'bear',level:lL,detail:`Broke below swing low ${fmtP(lL)} — bearish continuation.`};else choch={dir:'bear',level:lL,detail:`Broke below ${fmtP(lL)} against bullish bias — CHoCH.`};}
+  else{if(trend==='bullish')bos={dir:'bull',level:lH,detail:`HH+HL intact. Next resistance: ${fmtP(lH)}.`};else if(trend==='bearish')bos={dir:'bear',level:lL,detail:`LH+LL intact. Next support: ${fmtP(lL)}.`};else bos={dir:'range',level:null,detail:`Range ${fmtP(lL)}–${fmtP(lH)}.`};}
+  return{bos,choch,lastHigh:lH,lastLow:lL,trend};
+}
+
+function genIdea(sym, price, candles, daily, fr) {
+  if (!candles || candles.length < 30) return noTrade('Insufficient data.');
+
+  const closes = candles.map(c => c.close);
+  const highs  = candles.map(c => c.high);
+  const lows   = candles.map(c => c.low);
+  const atr    = calcATR(candles) || price * 0.01;
+  const rsi14  = calcRSI(closes);
+  const ema20  = calcEMA(closes, 20);
+  const ema50  = closes.length >= 50 ? calcEMA(closes, 50) : null;
+  const struct = detectStruct(candles);
+
+  /* ── Daily context ── */
+  let dTrend = 'neutral', dRsi = null;
+  if (daily && daily.length >= 30) {
+    const dc  = daily.map(c => c.close);
+    const de20 = calcEMA(dc, 20);
+    const de50 = dc.length >= 50 ? calcEMA(dc, 50) : null;
+    dRsi = calcRSI(dc);
+    const dp = dc[dc.length - 1];
+    if (de20) {
+      if (dp > de20 && de50 && de20 > de50)      dTrend = 'bullish';
+      else if (dp < de20 && de50 && de20 < de50) dTrend = 'bearish';
+      else dTrend = dp > de20 ? 'mild-bull' : 'mild-bear';
+    }
+  }
+
+  /* ══════════════════════════════════════════════
+     STEP 1 — Build all swing highs & lows
+     Wing=3 means each pivot must be the highest/
+     lowest of 7 candles around it (3 each side).
+  ══════════════════════════════════════════════ */
+  const rawPivots = findPivots(candles, 3);
+  // Keep only the most recent 40 pivots for relevance
+  const recentPivots = rawPivots.slice(-40);
+
+  const swingHighs = recentPivots
+    .filter(p => p.type === 'high')
+    .sort((a, b) => b.idx - a.idx); // most recent first
+
+  const swingLows = recentPivots
+    .filter(p => p.type === 'low')
+    .sort((a, b) => b.idx - a.idx); // most recent first
+
+  /* ══════════════════════════════════════════════
+     STEP 2 — Identify Points of Interest (POI)
+     These are levels where price is LIKELY to
+     pull back to before continuing. For longs:
+     the last swing low area, last broken
+     resistance (now support), EMA20/50.
+     For shorts: last swing high, last broken
+     support (now resistance), EMA20/50.
+  ══════════════════════════════════════════════ */
+
+  // Swing lows below current price (potential long entry zones)
+  const swingLowsBelowPrice = swingLows
+    .filter(p => p.price < price * 0.998)
+    .sort((a, b) => b.price - a.price); // closest below first
+
+  // Swing highs above current price (potential short entry zones)
+  const swingHighsAbovePrice = swingHighs
+    .filter(p => p.price > price * 1.002)
+    .sort((a, b) => a.price - b.price); // closest above first
+
+  /* ══════════════════════════════════════════════
+     STEP 3 — Identify Liquidity Pools (targets)
+     Equal highs/lows = where stops CLUSTER.
+     These are the true magnetic targets.
+     Also look for swing highs/lows that have
+     NOT been swept yet — price is drawn there.
+  ══════════════════════════════════════════════ */
+
+  // Equal highs: two or more swing highs within 0.8% of each other above price
+  function findLiquidityLevels(pivotList, dir) {
+    const levels = [];
+    for (let i = 0; i < pivotList.length; i++) {
+      for (let j = i + 1; j < pivotList.length; j++) {
+        const diff = Math.abs(pivotList[i].price - pivotList[j].price) / pivotList[i].price;
+        if (diff <= 0.008) {
+          const avg = (pivotList[i].price + pivotList[j].price) / 2;
+          if (!levels.find(l => Math.abs(l - avg) / avg < 0.008)) levels.push(avg);
+          break;
+        }
+      }
+    }
+    return levels;
+  }
+
+  const equalHighsAbove = findLiquidityLevels(
+    swingHighs.filter(p => p.price > price * 1.005), 'high'
+  ).sort((a, b) => a - b); // nearest first
+
+  const equalLowsBelow = findLiquidityLevels(
+    swingLows.filter(p => p.price < price * 0.995), 'low'
+  ).sort((a, b) => b - a); // nearest first
+
+  // Unswept swing highs above (stops sitting above these)
+  const unsweptHighs = swingHighs
+    .filter(p => p.price > price * 1.01)
+    .map(p => p.price)
+    .sort((a, b) => a - b);
+
+  // Unswept swing lows below (stops sitting below these)
+  const unsweptLows = swingLows
+    .filter(p => p.price < price * 0.99)
+    .map(p => p.price)
+    .sort((a, b) => b - a);
+
+  /* ══════════════════════════════════════════════
+     STEP 4 — S/R zones from clustered pivots
+  ══════════════════════════════════════════════ */
+  const allPivotsForZones = findPivots(candles, 3);
+  const zones = clusterPivots(allPivotsForZones);
+  const { resistance, support } = getSR(zones, price);
+
+  const nearRes = resistance[0]?.price ?? price * 1.05;
+  const nearSup = support[0]?.price   ?? price * 0.95;
+  const strongRes = resistance.find(z => z.strength === 'strong') || resistance[1] || resistance[0];
+  const strongSup = support.find(z => z.strength === 'strong')    || support[1]   || support[0];
+
+  /* ══════════════════════════════════════════════
+     STEP 5 — Scoring (unchanged logic)
+  ══════════════════════════════════════════════ */
+  const frS = fr != null
+    ? (fr <= -0.03 ? 3 : fr <= -0.01 ? 1 : fr >= 0.03 ? -3 : fr >= 0.01 ? -1 : 0)
+    : 0;
+
+  let sS = 0, sBull = false, sBear = false;
+  if (struct.bos?.dir   === 'bull') { sS += 3; sBull = true; }
+  if (struct.bos?.dir   === 'bear') { sS -= 3; sBear = true; }
+  if (struct.choch?.dir === 'bull') { sS += 2; sBull = true; }
+  if (struct.choch?.dir === 'bear') { sS -= 2; sBear = true; }
+  if (struct.trend === 'bullish') sS++;
+  if (struct.trend === 'bearish') sS--;
+
+  let rsiS = 0;
+  if (rsi14 != null) {
+    if (rsi14 <= 30) rsiS = 2;
+    else if (rsi14 <= 45) rsiS = 1;
+    else if (rsi14 >= 70) rsiS = -2;
+    else if (rsi14 >= 55) rsiS = -1;
+  }
+
+  let eS = 0;
+  if (ema20) {
+    eS += price > ema20 ? 1 : -1;
+    if (ema50) eS += (ema20 > ema50 && price > ema50) ? 1 : (ema20 < ema50 && price < ema50) ? -1 : 0;
+  }
+
+  const dB = dTrend === 'bullish' ? 1 : dTrend === 'bearish' ? -1 : 0;
+  const total   = sS + frS + rsiS + eS + dB;
+  const clarity = Math.min(100, Math.abs(total) * 8 + (sBull || sBear ? 15 : 0));
+
+  /* ══════════════════════════════════════════════
+     STEP 6 — No-trade early exits
+  ══════════════════════════════════════════════ */
+  if (struct.trend === 'ranging' && Math.abs(total) < 3 && clarity < 35)
+    return noTrade(
+      `Market is ranging between ${fmtP(nearSup)} and ${fmtP(nearRes)}. No structural edge — wait for a decisive break with volume.`,
+      { struct, rsi14, ema20, ema50, nearRes, nearSup, clarity, score: total, atr }
+    );
+  if (clarity < 30)
+    return noTrade(
+      `Score ${total.toFixed(1)} — structure, momentum and derivative signals are conflicting. Stand aside until a clear directional bias emerges.`,
+      { struct, rsi14, ema20, ema50, nearRes, nearSup, clarity, score: total, atr }
+    );
+
+  /* ══════════════════════════════════════════════
+     STEP 7 — LONG SETUP CONSTRUCTION
+     Entry  : the nearest POI BELOW current price
+              (swing low zone, EMA, or S/R level)
+              — we wait for price to COME TO US.
+     Stop   : below the swing low that DEFINES
+              the setup. If price closes there,
+              the bullish thesis is broken.
+     Target1: nearest liquidity pool ABOVE
+              (equal highs or unswept swing high)
+              that gives ≥ 2:1 R:R from entry.
+     Target2: next significant liquidity above T1.
+  ══════════════════════════════════════════════ */
+  if (total >= 3) {
+
+    /* --- Entry: best POI below price ---
+       Priority: (1) swing low zone near EMA
+                 (2) nearest support zone
+                 (3) EMA20 if above support        */
+    let entry = null;
+    let entryLabel = '';
+
+    // Option A: nearest swing low below price (within 5% = realistic pullback)
+    const nearSwingLow = swingLowsBelowPrice.find(p => p.price >= price * 0.95);
+    if (nearSwingLow) {
+      entry = nearSwingLow.price * 1.002; // slight buffer above the exact low
+      entryLabel = `swing low zone at ${fmtP(nearSwingLow.price)}`;
+    }
+
+    // Option B: nearest support zone (if closer or no swing low found)
+    if (!entry || (nearSup > entry && nearSup >= price * 0.95)) {
+      if (nearSup >= price * 0.95) {
+        entry = nearSup * 1.001;
+        entryLabel = `support zone at ${fmtP(nearSup)}`;
+      }
+    }
+
+    // Option C: EMA20 if price is near it (within 3%)
+    if (ema20 && Math.abs(price - ema20) / price <= 0.03 && ema20 < price) {
+      if (!entry || Math.abs(ema20 - price) < Math.abs(entry - price)) {
+        entry = ema20 * 1.001;
+        entryLabel = `EMA20 confluence at ${fmtP(ema20)}`;
+      }
+    }
+
+    // Fallback: if no pullback zone found, entry is current price (breakout entry)
+    if (!entry || entry >= price * 0.998) {
+      // Breakout entry — price already at/above structure, enter now on confirmation
+      entry = price;
+      entryLabel = `current price (breakout — confirm with ${activeTf} close above structure)`;
+    }
+
+    /* --- Stop: below the most recent significant swing low ---
+       This is the level that, if closed below,
+       invalidates the bullish market structure.      */
+    const stopSwingLow = swingLowsBelowPrice.find(p => p.price < entry * 0.998);
+    const structuralStop = stopSwingLow
+      ? stopSwingLow.price - atr * 0.25   // just below the swing low with a small wick buffer
+      : entry - atr * 2.0;                // fallback: 2 ATR below entry
+
+    // Stop must be at least 0.5 ATR below entry (avoid stop too close)
+    const stop = Math.min(structuralStop, entry - atr * 0.5);
+    const risk = entry - stop;
+
+    if (risk <= 0) return noTrade('Risk too tight for a valid setup.', { struct, rsi14, ema20, ema50, nearRes, nearSup, clarity, score: total, atr });
+
+    /* --- Target 1: nearest real liquidity ABOVE that gives ≥ 2:1 ---
+       Priority: (1) Equal highs (stop clusters)
+                 (2) Unswept swing high
+                 (3) Strong resistance zone
+       Minimum: entry + risk*2 (2:1 R:R)           */
+    const minT1 = entry + risk * 2.0;
+
+    let t1 = null, t1Label = '', t1Type = '';
+
+    // Equal highs first (strongest liquidity draw)
+    const eqHigh = equalHighsAbove.find(p => p >= minT1);
+    if (eqHigh) { t1 = eqHigh; t1Label = `equal highs at ${fmtP(eqHigh)}`; t1Type = 'liq'; }
+
+    // Unswept swing high
+    if (!t1) {
+      const ush = unsweptHighs.find(p => p >= minT1);
+      if (ush) { t1 = ush; t1Label = `unswept swing high at ${fmtP(ush)}`; t1Type = 'swing'; }
+    }
+
+    // Strong S/R zone
+    if (!t1 && strongRes && strongRes.price >= minT1) {
+      t1 = strongRes.price; t1Label = `strong resistance at ${fmtP(strongRes.price)}`; t1Type = 'sr';
+    }
+
+    // Any resistance
+    if (!t1) {
+      const anyRes = resistance.find(z => z.price >= minT1);
+      if (anyRes) { t1 = anyRes.price; t1Label = `resistance at ${fmtP(anyRes.price)}`; t1Type = 'sr'; }
+    }
+
+    // No liquidity target available at 2:1 → no trade
+    if (!t1) {
+      return noTrade(
+        `Bullish structure (score +${total.toFixed(1)}) but no liquidity pool reachable at 2:1 R:R from this entry. Price may already be extended. Wait for a deeper pullback.`,
+        { struct, rsi14, ema20, ema50, nearRes, nearSup, clarity, score: total, atr }
+      );
+    }
+
+    /* --- Target 2: next liquidity beyond T1 --- */
+    let t2 = null, t2Label = '';
+    const eqHigh2 = equalHighsAbove.find(p => p > t1 * 1.01);
+    if (eqHigh2) { t2 = eqHigh2; t2Label = `next equal highs at ${fmtP(eqHigh2)}`; }
+    if (!t2) {
+      const ush2 = unsweptHighs.find(p => p > t1 * 1.01);
+      if (ush2) { t2 = ush2; t2Label = `next swing high at ${fmtP(ush2)}`; }
+    }
+    if (!t2 && strongRes && strongRes.price > t1 * 1.01) {
+      t2 = strongRes.price; t2Label = `strong resistance at ${fmtP(strongRes.price)}`;
+    }
+    if (!t2) { t2 = t1 * (1 + risk / price); t2Label = 'extended projection'; }
+
+    const rr1 = (t1 - entry) / risk;
+    const rr2 = t2 ? (t2 - entry) / risk : null;
+
+    /* --- Build scenario text --- */
+    let sc = '';
+
+    // Entry reasoning
+    if (entry < price * 0.998) {
+      sc += `<b>Wait for pullback to ${entryLabel}</b> before entering — do not chase the current candle. `;
+    } else {
+      sc += `<b>Breakout entry near ${fmtP(entry)}</b> — confirm with a strong ${activeTf} close above structure before committing. `;
+    }
+
+    // Structure context
+    if (struct.bos?.dir === 'bull') sc += `BOS above ${fmtP(struct.bos.level)} confirmed bullish continuation. `;
+    if (struct.choch?.dir === 'bull') sc += `CHoCH to the upside — bearish structure broken, new bullish bias established. `;
+    if (dTrend === 'bullish') sc += `Daily structure aligned bullish — HTF confluence adds conviction. `;
+
+    // Stop reasoning
+    sc += `<b>Stop below ${fmtP(stop)}</b> — placed beneath the swing low that formed this setup. A ${activeTf} close below this level means the bullish structure is broken and the trade is invalid. `;
+
+    // Target reasoning
+    if (t1Type === 'liq') sc += `<b>T1: ${fmtP(t1)}</b> — equal highs where short-sellers have stops resting. Price is magnetically drawn to sweep this liquidity before any reversal. `;
+    else if (t1Type === 'swing') sc += `<b>T1: ${fmtP(t1)}</b> — unswept swing high sitting above current price. Sell-side stops are clustered here, making it a natural magnet for this move. `;
+    else sc += `<b>T1: ${fmtP(t1)}</b> — strong resistance zone with multiple touches. Take partial profits here. `;
+
+    sc += `R:R to T1 is ${rr1.toFixed(1)}:1. `;
+    if (t2 && rr2) sc += `<b>T2: ${fmtP(t2)}</b> (${rr2.toFixed(1)}:1 R:R) — ${t2Label}. Trail stop to entry after T1 is reached. `;
+
+    // Derivative context
+    if (fr != null && fr <= -0.02) sc += `Funding rate is negative (${fr.toFixed(4)}%) — shorts are overcrowded and paying longs, which increases the probability of a squeeze toward the liquidity above. `;
+    if (fr != null && fr >= 0.02)  sc += `Note: funding is positive (${fr.toFixed(4)}%) — longs are paying, so be nimble at T1 rather than holding for T2. `;
+
+    return {
+      direction: 'bull', clarity, score: total,
+      entry: fmtP(entry),
+      target: fmtP(t1), target2: fmtP(t2 || t1),
+      stop: fmtP(stop),
+      rr: rr1.toFixed(1) + ':1',
+      scenario: sc,
+      invalidation: `Structure invalid on a ${activeTf} close below <b>${fmtP(stop)}</b>. That swing low is the foundation — if broken, the bullish thesis is gone regardless of higher-timeframe bias.`,
+      struct, rsi14, ema20, ema50, dTrend, nearRes, nearSup, atr,
+      equalHighsAbove, equalLowsBelow, unsweptHighs, unsweptLows
+    };
+  }
+
+  /* ══════════════════════════════════════════════
+     STEP 8 — SHORT SETUP CONSTRUCTION
+     Mirror of long logic:
+     Entry  : nearest POI ABOVE current price
+     Stop   : above swing high that defines setup
+     Target1: nearest liquidity BELOW at ≥ 2:1
+     Target2: next liquidity pool below T1
+  ══════════════════════════════════════════════ */
+  if (total <= -3) {
+
+    /* --- Entry: best POI above price --- */
+    let entry = null, entryLabel = '';
+
+    const nearSwingHigh = swingHighsAbovePrice.find(p => p.price <= price * 1.05);
+    if (nearSwingHigh) {
+      entry = nearSwingHigh.price * 0.998;
+      entryLabel = `swing high zone at ${fmtP(nearSwingHigh.price)}`;
+    }
+
+    if (!entry || (nearRes < entry && nearRes <= price * 1.05)) {
+      if (nearRes <= price * 1.05) {
+        entry = nearRes * 0.999;
+        entryLabel = `resistance zone at ${fmtP(nearRes)}`;
+      }
+    }
+
+    if (ema20 && Math.abs(price - ema20) / price <= 0.03 && ema20 > price) {
+      if (!entry || Math.abs(ema20 - price) < Math.abs(entry - price)) {
+        entry = ema20 * 0.999;
+        entryLabel = `EMA20 confluence at ${fmtP(ema20)}`;
+      }
+    }
+
+    if (!entry || entry <= price * 1.002) {
+      entry = price;
+      entryLabel = `current price (breakdown — confirm with ${activeTf} close below structure)`;
+    }
+
+    /* --- Stop: above the most recent swing high --- */
+    const stopSwingHigh = swingHighsAbovePrice.find(p => p.price > entry * 1.002);
+    const structuralStop = stopSwingHigh
+      ? stopSwingHigh.price + atr * 0.25
+      : entry + atr * 2.0;
+    const stop = Math.max(structuralStop, entry + atr * 0.5);
+    const risk = stop - entry;
+
+    if (risk <= 0) return noTrade('Risk too tight.', { struct, rsi14, ema20, ema50, nearRes, nearSup, clarity, score: total, atr });
+
+    /* --- Target 1: nearest liquidity BELOW at ≥ 2:1 --- */
+    const minT1 = entry - risk * 2.0;
+
+    let t1 = null, t1Label = '', t1Type = '';
+    const eqLow = equalLowsBelow.find(p => p <= minT1);
+    if (eqLow) { t1 = eqLow; t1Label = `equal lows at ${fmtP(eqLow)}`; t1Type = 'liq'; }
+
+    if (!t1) {
+      const usl = unsweptLows.find(p => p <= minT1);
+      if (usl) { t1 = usl; t1Label = `unswept swing low at ${fmtP(usl)}`; t1Type = 'swing'; }
+    }
+
+    if (!t1 && strongSup && strongSup.price <= minT1) {
+      t1 = strongSup.price; t1Label = `strong support at ${fmtP(strongSup.price)}`; t1Type = 'sr';
+    }
+
+    if (!t1) {
+      const anySup = support.find(z => z.price <= minT1);
+      if (anySup) { t1 = anySup.price; t1Label = `support at ${fmtP(anySup.price)}`; t1Type = 'sr'; }
+    }
+
+    if (!t1) {
+      return noTrade(
+        `Bearish structure (score ${total.toFixed(1)}) but no liquidity pool reachable at 2:1 R:R from this entry. Wait for a bounce to resistance first.`,
+        { struct, rsi14, ema20, ema50, nearRes, nearSup, clarity, score: total, atr }
+      );
+    }
+
+    /* --- Target 2 --- */
+    let t2 = null, t2Label = '';
+    const eqLow2 = equalLowsBelow.find(p => p < t1 * 0.99);
+    if (eqLow2) { t2 = eqLow2; t2Label = `next equal lows at ${fmtP(eqLow2)}`; }
+    if (!t2) {
+      const usl2 = unsweptLows.find(p => p < t1 * 0.99);
+      if (usl2) { t2 = usl2; t2Label = `next swing low at ${fmtP(usl2)}`; }
+    }
+    if (!t2 && strongSup && strongSup.price < t1 * 0.99) {
+      t2 = strongSup.price; t2Label = `strong support at ${fmtP(strongSup.price)}`;
+    }
+    if (!t2) { t2 = t1 * (1 - risk / price); t2Label = 'extended projection'; }
+
+    const rr1 = (entry - t1) / risk;
+    const rr2 = t2 ? (entry - t2) / risk : null;
+
+    /* --- Scenario text --- */
+    let sc = '';
+
+    if (entry > price * 1.002) {
+      sc += `<b>Wait for a bounce to ${entryLabel}</b> — do not short into a falling knife. Let price come to the POI. `;
+    } else {
+      sc += `<b>Breakdown entry near ${fmtP(entry)}</b> — confirm with a ${activeTf} close below structure before entering. `;
+    }
+
+    if (struct.bos?.dir === 'bear') sc += `BOS below ${fmtP(struct.bos.level)} confirmed bearish continuation. `;
+    if (struct.choch?.dir === 'bear') sc += `CHoCH to the downside — bullish structure broken, new bearish bias established. `;
+    if (dTrend === 'bearish') sc += `Daily structure aligned bearish — HTF confluence confirms the direction. `;
+
+    sc += `<b>Stop above ${fmtP(stop)}</b> — placed above the swing high that defines this setup. A ${activeTf} close above this level invalidates the bearish thesis entirely. `;
+
+    if (t1Type === 'liq') sc += `<b>T1: ${fmtP(t1)}</b> — equal lows where long traders have stops resting. Price is drawn to sweep this liquidity. `;
+    else if (t1Type === 'swing') sc += `<b>T1: ${fmtP(t1)}</b> — unswept swing low below current price. Buy-side stops clustered here make this a natural downside magnet. `;
+    else sc += `<b>T1: ${fmtP(t1)}</b> — strong support zone. Take partial profits here. `;
+
+    sc += `R:R to T1 is ${rr1.toFixed(1)}:1. `;
+    if (t2 && rr2) sc += `<b>T2: ${fmtP(t2)}</b> (${rr2.toFixed(1)}:1 R:R) — ${t2Label}. Move stop to entry after T1 hit. `;
+
+    if (fr != null && fr >= 0.02) sc += `Funding rate is positive (${fr.toFixed(4)}%) — longs are overcrowded and paying, increasing flush probability. `;
+    if (fr != null && fr <= -0.02) sc += `Note: funding is negative (${fr.toFixed(4)}%) — be nimble at T1 as short squeeze risk is elevated. `;
+
+    return {
+      direction: 'bear', clarity, score: total,
+      entry: fmtP(entry),
+      target: fmtP(t1), target2: fmtP(t2 || t1),
+      stop: fmtP(stop),
+      rr: rr1.toFixed(1) + ':1',
+      scenario: sc,
+      invalidation: `Structure invalid on a ${activeTf} close above <b>${fmtP(stop)}</b>. That swing high is the definition of the short setup — above it, the thesis is broken.`,
+      struct, rsi14, ema20, ema50, dTrend, nearRes, nearSup, atr,
+      equalHighsAbove, equalLowsBelow, unsweptHighs, unsweptLows
+    };
+  }
+
+  /* ── No directional conviction ── */
+  const nr = Math.abs(total) < 3
+    ? `Score ${total.toFixed(1)} — mixed signals across structure, momentum and derivatives. No reliable edge right now.`
+    : `Score ${total.toFixed(1)} — directional bias exists but no liquidity pool reachable at 2:1 R:R from the current location. Wait for a better entry.`;
+  return noTrade(nr, { struct, rsi14, ema20, ema50, nearRes, nearSup, clarity, score: total, atr });
+}
+
+function noTrade(r,e={}){return{direction:'none',clarity:e.clarity||0,score:e.score||0,entry:'—',target:'—',stop:'—',rr:'—',scenario:r,invalidation:null,...e};}
+
+async function runScan(){
+  const btn=document.getElementById('scanBtn'),bt=document.getElementById('scanBtnText');
+  if(btn.disabled)return;
+  btn.disabled=true;bt.innerHTML='<span class="btn-spin"></span> SCANNING...';
+  document.getElementById('spBadge').textContent='SCANNING';
+  document.getElementById('spProgress').style.display='block';
+  document.getElementById('canvasEmpty').style.display='none';
+  document.getElementById('scanOverlay').classList.add('visible');
+  closeDetail();scanResults=[];
+
+  const setP=(pct,msg,count)=>{
+    document.getElementById('progFill').style.width=pct+'%';
+    document.getElementById('progText').textContent=msg;
+    document.getElementById('scanBigFill').style.width=pct+'%';
+    document.getElementById('scanOverlaySub').textContent=msg;
+    if(count!=null)document.getElementById('scanCountText').textContent=count+' pairs analysed';
+  };
+
+  try{
+    setP(4,'Fetching futures pairs...',0);
+    const[binRes,binFrRes,bybitRes]=await Promise.all([
+      fetch(`${BFAPI}/ticker/24hr`).catch(()=>null),
+      fetch(`${BFAPI}/premiumIndex`).catch(()=>null),
+      fetch(`${BYBIT}/tickers?category=linear`).catch(()=>null),
+    ]);
+    const frMap={};
+    if(binFrRes&&binFrRes.ok){const l=await binFrRes.json();if(Array.isArray(l))l.forEach(f=>{frMap[f.symbol.replace('USDT','')]=+f.lastFundingRate*100;});}
+    const seen=new Set();let allCoins=[];
+    if(binRes&&binRes.ok){
+      const l=await binRes.json();
+      if(Array.isArray(l)){
+        l.filter(t=>t.symbol.endsWith('USDT')&&+t.quoteVolume>1e6)
+         .sort((a,b)=>+b.quoteVolume-+a.quoteVolume)
+         .slice(0,200)
+         .forEach(t=>{const b=t.symbol.replace('USDT','');seen.add(b);allCoins.push({sym:b,price:+t.lastPrice,change24h:+t.priceChangePercent,vol:+t.quoteVolume,fr:frMap[b]??null});});
+      }
+    }
+    if(bybitRes&&bybitRes.ok){
+      const d=await bybitRes.json();
+      (d.result?.list||[])
+        .filter(t=>t.symbol.endsWith('USDT')&&+t.volume24h*+t.lastPrice>1e6&&!seen.has(t.symbol.replace('USDT','')))
+        .sort((a,b)=>+b.volume24h*+b.lastPrice-+a.volume24h*+a.lastPrice)
+        .slice(0,100)
+        .forEach(t=>{const b=t.symbol.replace('USDT','');seen.add(b);const fr=isNaN(+t.fundingRate)?null:+t.fundingRate*100;allCoins.push({sym:b,price:+t.lastPrice,change24h:+t.price24hPcnt*100,vol:+t.volume24h*+t.lastPrice,fr});});
+    }
+    setP(10,`${allCoins.length} pairs found — analysing...`,0);
+    const BATCH=12;let done=0;
+    for(let i=0;i<allCoins.length;i+=BATCH){
+      const batch=allCoins.slice(i,i+BATCH);
+      await Promise.all(batch.map(async c=>{
+        try{
+          const[tc,dc]=await Promise.all([fetchKlines(c.sym,activeTf),activeTf==='1d'?Promise.resolve(null):fetchDailyKlines(c.sym)]);
+          if(!tc||tc.length<20)return;
+          const eD=activeTf==='1d'?tc:dc;
+          const idea=genIdea(c.sym,c.price,tc,eD,c.fr);
+          scanResults.push({...c,idea,tfCandles:tc,dailyCandles:eD});
+        }catch(e){}
+      }));
+      done+=batch.length;
+      setP(10+Math.round(done/allCoins.length*84),`Analysing...`,done);
+    }
+    setP(100,'Complete',scanResults.length);
+    const bulls=scanResults.filter(r=>r.idea.direction==='bull');
+    const bears=scanResults.filter(r=>r.idea.direction==='bear');
+    const nones=scanResults.filter(r=>r.idea.direction==='none');
+    const high=scanResults.filter(r=>r.idea.clarity>=65&&r.idea.direction!=='none');
+    document.getElementById('statScanned').textContent=scanResults.length;
+    document.getElementById('statBull').textContent=bulls.length;
+    document.getElementById('statBear').textContent=bears.length;
+    document.getElementById('statHigh').textContent=high.length;
+    document.getElementById('statNone').textContent=nones.length;
+    document.getElementById('statTime').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('spBadge').textContent='LIVE';
+    applyFilters();buildNodes();
+  }catch(e){
+    document.getElementById('spBadge').textContent='ERROR';
+    document.getElementById('scanOverlaySub').textContent='Failed: '+e.message;
+  }
+  document.getElementById('scanOverlay').classList.remove('visible');
+  document.getElementById('spProgress').style.display='none';
+  let cd=90;bt.textContent=`RESCAN (${cd}s)`;
+  const tmr=setInterval(()=>{cd--;if(cd<=0){clearInterval(tmr);btn.disabled=false;bt.textContent='▶ SCAN MARKET';}else bt.textContent=`RESCAN (${cd}s)`;},1000);
+}
+
+function applyFilters(){
+  const min=parseInt(document.getElementById('minScoreSlider').value);
+  const q=document.getElementById('listSearch').value.toUpperCase().trim();
+  let f=[...scanResults];
+  f=f.filter(r=>visibleDirs.has(r.idea.direction));
+  f=f.filter(r=>r.idea.clarity>=min);
+  if(q)f=f.filter(r=>r.sym.includes(q));
+  f.sort((a,b)=>b.idea.clarity-a.idea.clarity);
+  filteredResults=f;
+  document.getElementById('listCount').textContent=`${f.length} results`;
+  renderList();if(physNodes.length)buildNodes();
+}
+
+function renderList(){
+  const c=document.getElementById('listItems');
+  if(!filteredResults.length){c.innerHTML=`<div style="padding:24px 14px;text-align:center;font-size:11px;color:var(--muted);">No setups match filters</div>`;return;}
+  c.innerHTML=filteredResults.slice(0,200).map(r=>{
+    const dir=r.idea.direction,chgCls=(r.change24h||0)>=0?'up':'dn';
+    const dt=dir==='bull'?'▲ LONG':dir==='bear'?'▼ SHORT':'⊘ NONE';
+    const bc=dir==='bull'?'var(--bull)':dir==='bear'?'var(--bear)':'var(--muted)';
+    const cls=dir==='bull'?'bull-item':dir==='bear'?'bear-item':'none-item';
+    return `<div class="list-item ${cls}${activeSym===r.sym?' active':''}" onclick="selectCoin('${r.sym}')">
+      <div class="li-sym">${r.sym}</div>
+      <div><div class="li-dir ${dir}">${dt}</div><div class="clarity-bar"><div class="clarity-fill" style="width:${r.idea.clarity}%;background:${bc};"></div></div></div>
+      <div class="li-right"><div class="li-price">${fmtP(r.price)}</div><div class="li-chg ${chgCls}">${fmtPct(r.change24h)}</div></div>
+    </div>`;
+  }).join('');
+}
+
+/* === CANVAS === */
+const canvas=document.getElementById('constellationCanvas');
+const ctx=canvas.getContext('2d');
+
+/* ── Physics state ── */
+let physNodes = [];   // live physics objects
+let rafId = null;
+
+function resizeCanvas(){
+  const a=document.getElementById('canvasArea');
+  canvas.width=a.clientWidth;
+  canvas.height=a.clientHeight;
+  if(physNodes.length) repositionToCanvas();
+}
+window.addEventListener('resize',()=>{resizeCanvas(); if(physNodes.length) repositionToCanvas();});
+resizeCanvas();
+
+/* ── Map clarity → radius.
+   We use a sqrt scale so small coins are still visible
+   and big coins don't dominate everything.
+   Range: clarity 0→100 maps to radius 14→52 px ── */
+function clarityToRadius(clarity){ return 14 + Math.sqrt(clarity/100)*38; }
+
+/* ── Build physics nodes from filteredResults ── */
+function buildNodes(){
+  const W=canvas.width, H=canvas.height;
+  const dp=document.getElementById('detailPanel').classList.contains('open');
+  const eW=dp?W-340:W;
+
+  /* Sort by clarity desc so big bubbles seed first */
+  const sorted = [...filteredResults].sort((a,b)=>b.idea.clarity-a.idea.clarity);
+
+  if(activeView==='quadrant'){
+    buildQuadrantNodes(sorted, eW, H);
+  } else {
+    buildConstellationNodes(sorted, eW, H);
+  }
+
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(physicsLoop);
+}
+
+/* ── Constellation: fill whole canvas, group by direction in soft zones ── */
+function buildConstellationNodes(sorted, W, H){
+  const bulls = sorted.filter(r=>r.idea.direction==='bull');
+  const bears = sorted.filter(r=>r.idea.direction==='bear');
+  const nones = sorted.filter(r=>r.idea.direction==='none');
+
+  const hasBull = bulls.length > 0;
+  const hasBear = bears.length > 0;
+  const hasNone = nones.length > 0;
+  const total = (hasBull?1:0) + (hasBear?1:0) + (hasNone?1:0);
+
+  /* Dynamic home centres: spread groups evenly across canvas based on
+     which types are actually present. This way if nones are hidden,
+     bulls and bears breathe out to fill the whole space. */
+  let bullCx=W*0.5, bullCy=H*0.5;
+  let bearCx=W*0.5, bearCy=H*0.5;
+  let noneCx=W*0.5, noneCy=H*0.5;
+
+  if(total===3){
+    bullCx=W*0.28; bullCy=H*0.35;
+    bearCx=W*0.72; bearCy=H*0.65;
+    noneCx=W*0.50; noneCy=H*0.50;
+  } else if(total===2){
+    if(hasBull&&hasBear){ bullCx=W*0.28;bullCy=H*0.40; bearCx=W*0.72;bearCy=H*0.60; }
+    else if(hasBull&&hasNone){ bullCx=W*0.32;bullCy=H*0.40; noneCx=W*0.68;noneCy=H*0.60; }
+    else if(hasBear&&hasNone){ bearCx=W*0.32;bearCy=H*0.40; noneCx=W*0.68;noneCy=H*0.60; }
+  }
+  /* if total===1: centre stays at W*0.5, H*0.5 — single group fills whole canvas */
+
+  const newNodes = [];
+
+  const seedGroup = (group, cx, cy) => {
+    group.forEach((r,i) => {
+      const radius = clarityToRadius(r.idea.clarity);
+      const golden = 2.39996;
+      const angle  = i * golden;
+      /* Spread radius grows with sqrt(i) so spiral doesn't cluster at centre */
+      const dist   = radius * 1.15 * Math.sqrt(i+1);
+      newNodes.push(makePhysNode(r, radius,
+        cx + Math.cos(angle)*dist,
+        cy + Math.sin(angle)*dist*0.85,
+        cx, cy
+      ));
+    });
+  };
+
+  if(hasBull) seedGroup(bulls, bullCx, bullCy);
+  if(hasBear) seedGroup(bears, bearCx, bearCy);
+  if(hasNone) seedGroup(nones, noneCx, noneCy);
+
+  physNodes = newNodes;
+  /* 400 pre-render iterations — more = better initial separation */
+  for(let i=0;i<400;i++) resolveCollisionsInstant(W, H);
+}
+
+/* ── Quadrant: X=clarity, Y=score ── */
+function buildQuadrantNodes(sorted, W, H){
+  const mL=100, mR=60, mT=70, mB=70;
+  const uW=W-mL-mR, uH=H-mT-mB;
+  const scoreMin=-8, scoreMax=8;
+
+  physNodes = sorted.map((r,i) => {
+    const score = Math.max(scoreMin,Math.min(scoreMax, r.idea.score||0));
+    const x = mL + (r.idea.clarity/100)*uW;
+    const y = mT + (1-(score-scoreMin)/(scoreMax-scoreMin))*uH;
+    const radius = clarityToRadius(r.idea.clarity);
+    return makePhysNode(r, radius, x, y, x, y);
+  });
+
+  for(let i=0;i<300;i++) resolveCollisionsInstant(W, H);
+}
+
+/* ── Factory ── */
+function makePhysNode(result, radius, x, y, homeX, homeY){
+  const dir = result.idea.direction;
+  return {
+    result, radius,
+    x, y,
+    vx: (Math.random()-0.5)*0.5,
+    vy: (Math.random()-0.5)*0.5,
+    homeX, homeY,
+    color: dir==='bull'?'#00e676':dir==='bear'?'#ff3d57':'#3d4555',
+    gc:    dir==='bull'?'rgba(0,230,118,':dir==='bear'?'rgba(255,61,87,':'rgba(61,69,85,',
+    seed:  result.sym.split('').reduce((a,c)=>a+c.charCodeAt(0),0)
+  };
+}
+
+/* ── Instant (pre-render) collision resolution ── */
+function resolveCollisionsInstant(W, H){
+  const n = physNodes.length;
+  const dp=document.getElementById('detailPanel').classList.contains('open');
+  const eW=dp?W-340:W;
+  for(let i=0;i<n;i++){
+    const a=physNodes[i];
+    for(let j=i+1;j<n;j++){
+      const b=physNodes[j];
+      const dx=b.x-a.x, dy=b.y-a.y;
+      const dist=Math.sqrt(dx*dx+dy*dy)||0.001;
+      const minD=a.radius+b.radius+4;
+      if(dist<minD){
+        const push=(minD-dist)/2;
+        const nx=dx/dist*push, ny=dy/dist*push;
+        a.x-=nx; a.y-=ny;
+        b.x+=nx; b.y+=ny;
+      }
+    }
+    /* clamp */
+    a.x=Math.max(a.radius+4, Math.min(eW-a.radius-4, a.x));
+    a.y=Math.max(a.radius+4, Math.min(H-a.radius-4,  a.y));
+  }
+}
+
+/* ── Per-frame physics ── */
+function physicsLoop(){
+  applyPhysics();
+  drawConst();
+  rafId=requestAnimationFrame(physicsLoop);
+}
+
+function applyPhysics(){
+  const W=canvas.width, H=canvas.height;
+  const dp=document.getElementById('detailPanel').classList.contains('open');
+  const eW=dp?W-340:W;
+  const n=physNodes.length;
+
+  /* 1. Repulsion between overlapping nodes */
+  for(let i=0;i<n;i++){
+    const a=physNodes[i];
+    for(let j=i+1;j<n;j++){
+      const b=physNodes[j];
+      const dx=b.x-a.x, dy=b.y-a.y;
+      const distSq=dx*dx+dy*dy||0.001;
+      const dist=Math.sqrt(distSq);
+      const minD=a.radius+b.radius+5;
+      if(dist<minD){
+        const force=(minD-dist)*0.06;  /* softer = more floaty */
+        const nx=dx/dist, ny=dy/dist;
+        a.vx-=nx*force; a.vy-=ny*force;
+        b.vx+=nx*force; b.vy+=ny*force;
+      }
+    }
+  }
+
+  /* 2. Gentle home attraction (constellation only) — 
+     stronger when fewer groups so they spread to fill space */
+  if(activeView==='constellation'){
+    const groupCount=new Set(physNodes.map(p=>p.result.idea.direction)).size;
+    const attractStrength = groupCount===1 ? 0.004 : groupCount===2 ? 0.003 : 0.002;
+    physNodes.forEach(p=>{
+      const dx=p.homeX-p.x, dy=p.homeY-p.y;
+      p.vx+=dx*attractStrength;
+      p.vy+=dy*attractStrength;
+    });
+  }
+
+  /* 3. Integrate + dampen + clamp */
+  physNodes.forEach(p=>{
+    p.vx*=0.88; p.vy*=0.88;  /* damping — lower = driftier */
+    /* cap velocity so nodes don't fly off */
+    const speed=Math.sqrt(p.vx*p.vx+p.vy*p.vy);
+    if(speed>2.5){const s=2.5/speed; p.vx*=s; p.vy*=s;}
+    p.x+=p.vx; p.y+=p.vy;
+    p.x=Math.max(p.radius+4, Math.min(eW-p.radius-4, p.x));
+    p.y=Math.max(p.radius+4, Math.min(H-p.radius-4,  p.y));
+  });
+
+  /* 4. Hover repulsion: nodes run away from cursor gently */
+  if(hoverX!==null){
+    physNodes.forEach(p=>{
+      const dx=p.x-hoverX, dy=p.y-hoverY;
+      const dist=Math.sqrt(dx*dx+dy*dy)||1;
+      const repulseR=p.radius*3;
+      if(dist<repulseR){
+        const f=(repulseR-dist)/repulseR*0.4;
+        p.vx+=dx/dist*f; p.vy+=dy/dist*f;
+      }
+    });
+  }
+}
+
+/* ── sync nodes alias for drawConst ── */
+/* nodes alias removed — use physNodes directly */
+
+function repositionToCanvas(){
+  const W=canvas.width, H=canvas.height;
+  const dp=document.getElementById('detailPanel').classList.contains('open');
+  const eW=dp?W-340:W;
+  /* rescale existing nodes proportionally */
+  physNodes.forEach(p=>{
+    p.homeX=Math.max(p.radius+4, Math.min(eW-p.radius-4, p.homeX));
+    p.homeY=Math.max(p.radius+4, Math.min(H-p.radius-4,  p.homeY));
+  });
+}
+
+/* ── Draw ── */
+function drawConst(){
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const dp=document.getElementById('detailPanel').classList.contains('open');
+  const eW=dp?W-340:W;
+
+  /* Quadrant axes */
+  if(activeView==='quadrant'){
+    const mL=100,mR=60,mT=70,mB=70;
+    const cx=eW/2, cy=H/2;
+    ctx.save();
+    ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;ctx.setLineDash([4,8]);
+    ctx.beginPath();ctx.moveTo(cx,mT-10);ctx.lineTo(cx,H-mB+10);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(mL-10,cy);ctx.lineTo(eW-mR+10,cy);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font='500 10px "Space Grotesk",sans-serif';
+    ctx.fillStyle='rgba(61,69,85,0.7)';
+    ctx.textAlign='center';
+    ctx.fillText('▲ BULLISH', cx, mT-14);
+    ctx.fillText('▼ BEARISH', cx, H-mB+22);
+    ctx.textAlign='left'; ctx.fillText('Low clarity', mL-8, cy-8);
+    ctx.textAlign='right'; ctx.fillText('High clarity', eW-mR+8, cy-8);
+    ctx.textAlign='left';
+    ctx.restore();
+  } else {
+    /* constellation subtle region hints */
+    ctx.save();
+    ctx.font='500 9px "Space Grotesk",sans-serif';
+    ctx.fillStyle='rgba(0,230,118,0.15)';ctx.textAlign='left';
+    ctx.fillText('▲ LONG SETUPS', 12, 18);
+    ctx.fillStyle='rgba(255,61,87,0.15)';ctx.textAlign='right';
+    ctx.fillText('SHORT SETUPS ▼', eW-12, H-10);
+    ctx.textAlign='left';
+    ctx.restore();
+  }
+
+  /* Connector lines (constellation only, same-direction, nearby) */
+  if(activeView==='constellation'){
+    ctx.save();
+    for(let i=0;i<physNodes.length;i++){
+      const a=physNodes[i];
+      if(a.result.idea.direction==='none')continue;
+      for(let j=i+1;j<physNodes.length;j++){
+        const b=physNodes[j];
+        if(b.result.idea.direction!==a.result.idea.direction)continue;
+        const dx=b.x-a.x, dy=b.y-a.y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        const maxLine=a.radius+b.radius+60;
+        if(d<maxLine){
+          const alpha=(1-d/maxLine)*0.06;
+          ctx.strokeStyle=a.color.replace(')',`,${alpha})`).replace('#','rgba(').replace('rgba(#','rgba(');
+          /* use gc instead */
+          ctx.strokeStyle=a.result.idea.direction==='bull'?`rgba(0,230,118,${alpha})`:`rgba(255,61,87,${alpha})`;
+          ctx.lineWidth=0.5;
+          ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  /* Draw each node */
+  physNodes.forEach(p=>{
+    const isH=hoverSym===p.result.sym;
+    const isSel=activeSym===p.result.sym;
+    const dir=p.result.idea.direction;
+    const r=p.radius*(isH||isSel?1.12:1);
+
+    /* Glow */
+    if(dir!=='none'){
+      const gR=r*(isSel?2.8:isH?2.4:1.7);
+      const grd=ctx.createRadialGradient(p.x,p.y,r*0.1,p.x,p.y,gR);
+      grd.addColorStop(0,p.gc+(isSel?0.5:isH?0.38:0.22)+')');
+      grd.addColorStop(1,p.gc+'0)');
+      ctx.beginPath();ctx.arc(p.x,p.y,gR,0,Math.PI*2);
+      ctx.fillStyle=grd;ctx.fill();
+    }
+
+    /* Bubble fill */
+    ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);
+    ctx.fillStyle=p.color;
+    ctx.globalAlpha=dir==='none'?0.18:isSel||isH?0.95:0.88;
+    ctx.fill();ctx.globalAlpha=1;
+
+    /* Inner highlight — makes it look like a real bubble */
+    if(dir!=='none'){
+      ctx.beginPath();ctx.arc(p.x-r*0.28,p.y-r*0.28,r*0.32,0,Math.PI*2);
+      ctx.fillStyle=dir==='bull'?'rgba(200,255,220,0.15)':'rgba(255,200,210,0.15)';
+      ctx.fill();
+    }
+
+    /* Selection ring */
+    if(isSel){
+      ctx.beginPath();ctx.arc(p.x,p.y,r+5,0,Math.PI*2);
+      ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.stroke();
+    }
+
+    /* Label */
+    const showLabel=isH||isSel||(r>=18&&dir!=='none')||(r>=26);
+    if(showLabel){
+      const sym=p.result.sym;
+      const clarity=p.result.idea.clarity;
+      const labelY=p.y+r*0.18; /* centred inside bubble */
+      const fs=Math.max(8, Math.min(r*0.42, 16));
+      ctx.save();
+      /* clip to bubble so text doesn't bleed */
+      ctx.beginPath();ctx.arc(p.x,p.y,r-1,0,Math.PI*2);ctx.clip();
+      ctx.font=`700 ${fs}px 'Space Grotesk',sans-serif`;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle=dir==='none'?'rgba(122,134,153,0.7)':'rgba(5,6,8,0.85)';
+      ctx.fillText(sym,p.x,labelY);
+      /* clarity % below sym if bubble big enough */
+      if(r>=24){
+        ctx.font=`500 ${Math.max(7,fs*0.65)}px 'Space Grotesk',sans-serif`;
+        ctx.fillStyle=dir==='none'?'rgba(61,69,85,0.6)':'rgba(5,6,8,0.55)';
+        ctx.fillText(clarity.toFixed(0),p.x,labelY+fs*0.95);
+      }
+      ctx.restore();
+    }
+  });
+  ctx.textBaseline='alphabetic';
+}
+
+/* ── Mouse ── */
+let hoverX=null, hoverY=null;
+canvas.addEventListener('mousemove',e=>{
+  const rect=canvas.getBoundingClientRect();
+  hoverX=e.clientX-rect.left; hoverY=e.clientY-rect.top;
+  let found=null,minD=Infinity;
+  for(const p of physNodes){
+    const dx=p.x-hoverX,dy=p.y-hoverY,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<p.radius+4&&d<minD){found=p;minD=d;}
+  }
+  hoverSym=found?.result.sym||null;
+  const tt=document.getElementById('nodeTooltip');
+  if(found){
+    canvas.style.cursor='pointer';
+    tt.style.display='block';
+    const tx=Math.min(found.x+found.radius+16, canvas.width-195);
+    const ty=Math.max(found.y-40,8);
+    tt.style.left=tx+'px';tt.style.top=ty+'px';
+    document.getElementById('ttSym').textContent=found.result.sym+'/USDT';
+    const dir=found.result.idea.direction;
+    const ttDir=document.getElementById('ttDir');
+    ttDir.textContent=dir==='bull'?'▲ LONG SETUP':dir==='bear'?'▼ SHORT SETUP':'⊘ NO TRADE';
+    ttDir.className='tt-dir '+dir;
+    document.getElementById('ttDetails').innerHTML=
+      `<div>Clarity ${found.result.idea.clarity.toFixed(0)}/100 · ${fmtP(found.result.price)}</div>`+
+      (dir!=='none'?`<div>Entry ${found.result.idea.entry} · Stop ${found.result.idea.stop}</div>`:'');
+  }else{
+    canvas.style.cursor='crosshair';
+    tt.style.display='none';
+  }
+});
+canvas.addEventListener('mouseleave',()=>{
+  hoverX=null;hoverY=null;hoverSym=null;
+  document.getElementById('nodeTooltip').style.display='none';
+});
+canvas.addEventListener('click',e=>{
+  const rect=canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  let found=null,minD=Infinity;
+  for(const p of physNodes){
+    const dx=p.x-mx,dy=p.y-my,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<p.radius+4&&d<minD){found=p;minD=d;}
+  }
+  if(found)selectCoin(found.result.sym);
+});
+
+function selectCoin(sym){activeSym=sym;renderList();openDetail(sym);}
+
+function openDetail(sym){
+  activeSym=sym;
+  const panel=document.getElementById('detailPanel');panel.classList.add('open');
+  const cached=scanResults.find(r=>r.sym===sym);
+  if(cached){document.getElementById('dpSym').textContent=sym+'/USDT';document.getElementById('dpPrice').textContent=fmtP(cached.price);const ce=document.getElementById('dpChg');ce.textContent=fmtPct(cached.change24h);ce.className='dp-chg-badge '+((cached.change24h||0)>=0?'up':'dn');}
+  setDpTf(activeTf,false);loadDetail(sym);
+  if(physNodes.length)buildNodes();
+}
+
+function closeDetail(){document.getElementById('detailPanel').classList.remove('open');activeSym=null;if(physNodes.length)buildNodes();}
+
+async function loadDetail(sym){
+  const body=document.getElementById('dpBody');
+  body.innerHTML=`<div class="dp-loading-state"><div class="mini-spin"></div><span>Loading ${activeDpTf} data for ${sym}...</span></div>`;
+  try{
+    let tc,dc,price,change24h,vol,fr;
+    const cached=scanResults.find(r=>r.sym===sym);
+    if(cached&&activeDpTf===activeTf){tc=cached.tfCandles;dc=cached.dailyCandles;price=cached.price;change24h=cached.change24h;vol=cached.vol;fr=cached.fr;}
+    else{
+      const[tcR,frR,tR]=await Promise.all([fetchKlines(sym,activeDpTf),fetch(`${BFAPI}/premiumIndex?symbol=${sym}USDT`).catch(()=>null),fetch(`${BFAPI}/ticker/24hr?symbol=${sym}USDT`).catch(()=>null)]);
+      tc=tcR;dc=activeDpTf==='1d'?tcR:await fetchDailyKlines(sym);
+      price=cached?.price||null;change24h=cached?.change24h||null;vol=cached?.vol||null;fr=cached?.fr||null;
+      if(tR&&tR.ok){const d=await tR.json();if(!d.code){price=+d.lastPrice;change24h=+d.priceChangePercent;vol=+d.quoteVolume;}}
+      if(frR&&frR.ok){const d=await frR.json();if(!d.code)fr=+d.lastFundingRate*100;}
+      document.getElementById('dpPrice').textContent=fmtP(price);const ce=document.getElementById('dpChg');ce.textContent=fmtPct(change24h);ce.className='dp-chg-badge '+((change24h||0)>=0?'up':'dn');
+    }
+    if(!tc||tc.length<20){body.innerHTML=`<div class="dp-loading-state" style="color:var(--bear);">No data for ${sym}</div>`;return;}
+    const idea=genIdea(sym,price,tc,dc,fr);
+    const closes=tc.map(c=>c.close);
+    const rsi14=calcRSI(closes),ema20=calcEMA(closes,20),ema50=closes.length>=50?calcEMA(closes,50):null;
+    const struct=detectStruct(tc);
+    const pvs=findPivots(tc);const zones=clusterPivots(pvs);const{resistance,support}=getSR(zones,price);
+    const dir=idea.direction;
+    const bc=dir==='bull'?'var(--bull)':dir==='bear'?'var(--bear)':'var(--muted)';
+    const vbCls=dir==='bull'?'bull':dir==='bear'?'bear':'none';
+    const vbText=dir==='bull'?'▲ LONG SETUP':dir==='bear'?'▼ SHORT SETUP':'⊘ NO TRADE';
+    const rsiCls=rsi14>=70?'bear':rsi14<=30?'bull':rsi14>=60?'warn':rsi14<=40?'warn':'muted';
+    const eLabel=ema20?(price>ema20?(ema50&&ema20>ema50?'Bullish stack':'Above EMA20'):(ema50&&ema20<ema50?'Bearish stack':'Below EMA20')):'—';
+    const eCls=ema20?(price>ema20?'bull':'bear'):'muted';
+    const frCls=fr!=null?(fr<=-0.02?'bull':fr>=0.02?'bear':'muted'):'muted';
+    const resH=resistance.slice().reverse().map(z=>{const d=((z.price-price)/price*100).toFixed(2);return`<div class="sr-row res"><span class="sr-type r">RES</span><span class="sr-price">${fmtP(z.price)}</span><span class="sr-dist up">+${d}%</span><span class="sr-str ${z.strength}">${z.strength.slice(0,3).toUpperCase()}</span></div>`;}).join('');
+    const supH=support.map(z=>{const d=((price-z.price)/price*100).toFixed(2);return`<div class="sr-row sup"><span class="sr-type s">SUP</span><span class="sr-price">${fmtP(z.price)}</span><span class="sr-dist dn">-${d}%</span><span class="sr-str ${z.strength}">${z.strength.slice(0,3).toUpperCase()}</span></div>`;}).join('');
+    body.innerHTML=`
+      <div class="dp-verdict">
+        <div><span class="dp-verdict-badge ${vbCls}">${vbText}</span></div>
+        <div class="dp-clarity-row"><span style="font-size:10px;color:var(--muted)">Clarity</span><div class="dp-clarity-bar"><div class="dp-clarity-fill" style="width:${idea.clarity}%;background:${bc};"></div></div><span style="font-size:10px;font-weight:600;color:${bc}">${idea.clarity.toFixed(0)}</span></div>
+      </div>
+      <div class="dp-metrics">
+        <div class="dp-metric"><div class="dp-metric-label">Structure</div><div class="dp-metric-val ${struct.trend==='bullish'?'bull':struct.trend==='bearish'?'bear':'muted'}">${(struct.trend||'—').toUpperCase()}</div></div>
+        <div class="dp-metric"><div class="dp-metric-label">RSI(14)</div><div class="dp-metric-val ${rsiCls}">${rsi14!=null?rsi14.toFixed(1):'—'}</div></div>
+        <div class="dp-metric"><div class="dp-metric-label">EMA Bias</div><div class="dp-metric-val ${eCls}" style="font-size:10px;">${eLabel}</div></div>
+        <div class="dp-metric"><div class="dp-metric-label">Funding</div><div class="dp-metric-val ${frCls}">${fr!=null?fr.toFixed(4)+'%':'—'}</div></div>
+      </div>
+      ${dir!=='none'?`<div class="dp-levels"><div class="dp-levels-title">Trade Idea · ${activeDpTf.toUpperCase()}</div>
+        <div class="dp-level-row"><span class="dp-level-label">Entry Zone</span><span class="dp-level-val entry">${idea.entry}</span></div>
+        <div class="dp-level-row"><span class="dp-level-label">Primary Target</span><span class="dp-level-val target">${idea.target}</span></div>
+        <div class="dp-level-row"><span class="dp-level-label">Extended Target</span><span class="dp-level-val target" style="opacity:.6">${idea.target2}</span></div>
+        <div class="dp-level-row"><span class="dp-level-label">Stop Loss</span><span class="dp-level-val stop">${idea.stop}</span></div>
+        <div class="dp-level-row"><span class="dp-level-label">Risk : Reward</span><span class="dp-level-val rr">${idea.rr}</span></div>
+      </div>`:''}
+      <div class="dp-scenario"><div class="dp-scenario-title">Analysis · ${activeDpTf.toUpperCase()}</div><div class="dp-scenario-text">${idea.scenario}</div>${idea.invalidation?`<div class="dp-invalidation"><b>Invalidation:</b> ${idea.invalidation}</div>`:''}</div>
+      <div class="dp-sr-section"><div class="dp-sr-title">Key Levels</div><div class="sr-rows">${resH}<div class="sr-row cur"><span class="sr-type c">NOW</span><span class="sr-price" style="color:var(--blue)">${fmtP(price)}</span><span class="sr-dist z">—</span><span class="sr-str moderate">PRICE</span></div>${supH}</div></div>`;
+  }catch(e){body.innerHTML=`<div class="dp-loading-state" style="color:var(--bear);">Error: ${e.message}</div>`;}
+}
+
+(async function init(){setTf('1h');setDpTf('1h',false);await loadGlobalData();setInterval(loadGlobalData,60000);})();
+</script>
+</body>
+</html>
